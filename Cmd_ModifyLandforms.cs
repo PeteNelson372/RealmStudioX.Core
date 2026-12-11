@@ -11,6 +11,10 @@ namespace RealmStudioX.Core
         private readonly HashSet<Landform> _newLandforms = [];
         private readonly HashSet<Landform> _removedLandforms = [];
 
+        public IReadOnlyCollection<Landform> NewLandforms => _newLandforms;
+
+        public bool IsNew(Landform lf) => _newLandforms.Contains(lf);
+
         private bool disposedValue;
 
         public void RegisterNewLandform(Landform lf)
@@ -20,8 +24,15 @@ namespace RealmStudioX.Core
 
         public void RegisterRemovedLandform(Landform lf)
         {
-            _removedLandforms.Add(lf);
+            // A newly generated landform absorbed by another one should
+            // simply be removed from the pending additions.
+            if (_newLandforms.Remove(lf))
+            {
+                _before.Remove(lf);
+                return;
+            }
 
+            _removedLandforms.Add(lf);
         }
 
         public void CaptureBefore(Landform lf)

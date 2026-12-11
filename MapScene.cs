@@ -896,6 +896,11 @@ namespace RealmStudioX.Core
                     ir.Render(canvas, null, null);
                 }
             }
+
+            // DrawnMapComponents are added to the layer tiles
+            // so they are rendered via layer.Draw
+            layer.ProcessPlacementQueue();
+            layer.Draw(canvas, Camera.Viewport);
         }
 
         /******************************************************************************************************* 
@@ -1221,6 +1226,8 @@ namespace RealmStudioX.Core
                 }
 
                 RenderWaterSystemSelection(canvas);
+
+                RenderWorklayer(canvas);
             }
 
         }
