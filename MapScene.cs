@@ -81,22 +81,22 @@ namespace RealmStudioX.Core
         public SKPath GetLandClipPath()
         {
             if (!_landClipPathModified && _landClipCache != null)
-            {
                 return _landClipCache;
-            }
 
-            var landLayer = MapBuilder.GetMapLayerByIndex(Map, MapBuilder.LANDFORMLAYER);
+            var landLayer = MapBuilder.GetMapLayerByIndex(
+                Map, MapBuilder.LANDFORMLAYER);
 
-            SKPathBuilder clipPathBuilder = new();
+            using var clipPathBuilder = new SKPathBuilder();
 
             foreach (var lf in landLayer.Shapes.OfType<Landform>())
             {
-                lf.FinalizeShapeGeometry(Map);
                 clipPathBuilder.AddPath(lf.HitPath);
             }
 
-            _landClipCache = clipPathBuilder.Snapshot();
-            clipPathBuilder.Detach();
+            SKPath newClipPath = clipPathBuilder.Snapshot();
+
+            _landClipCache?.Dispose();
+            _landClipCache = newClipPath;
 
             _landClipPathModified = false;
 
@@ -597,7 +597,7 @@ namespace RealmStudioX.Core
             }
 
             // process and render DrawnMapComponents
-            //layer.ProcessPlacementQueue();
+            layer.ProcessPlacementQueue();
             layer.Draw(canvas, Camera.Viewport);
 
             // render the land drawing layer
@@ -899,8 +899,8 @@ namespace RealmStudioX.Core
 
             // DrawnMapComponents are added to the layer tiles
             // so they are rendered via layer.Draw
-            layer.ProcessPlacementQueue();
-            layer.Draw(canvas, Camera.Viewport);
+            //layer.ProcessPlacementQueue();
+            //layer.Draw(canvas, Camera.Viewport);
         }
 
         /******************************************************************************************************* 

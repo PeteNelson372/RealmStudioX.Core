@@ -93,6 +93,14 @@ namespace RealmStudioX.Core
             {
                 if (disposing)
                 {
+                    foreach (var state in _before.Values)
+                    {
+                        state.Geometry.Dispose();
+                    }
+
+                    _before.Clear();
+                    _newLandforms.Clear();
+                    _removedLandforms.Clear();
                 }
 
                 disposedValue = true;
